@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runbook - Actions, Salesforce, Gemini e Cliq</title>
+  <style>
+    :root { color-scheme: dark; --bg: #0b0f14; --panel: #121820; --line: #2a3441; --text: #e8edf3; --muted: #a7b2bf; --accent: #63b3ff; --ok: #61d095; --warn: #f4c95d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, sans-serif; }
+    main { width: min(1100px, calc(100% - 32px)); margin: 0 auto; padding: 40px 0 64px; }
+    h1 { margin: 0 0 8px; font-size: clamp(28px, 5vw, 44px); }
+    h2 { margin: 0 0 16px; font-size: 22px; }
+    h3 { margin: 24px 0 8px; font-size: 17px; }
+    p { margin: 8px 0; }
+    .lead { color: var(--muted); max-width: 800px; }
+    section { padding: 28px 0; border-bottom: 1px solid var(--line); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
+    .flow { display: grid; grid-template-columns: repeat(5, minmax(160px, 1fr)); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+    .step { min-width: 160px; background: var(--panel); border-top: 3px solid var(--accent); padding: 14px; }
+    .ok { color: var(--ok); } .warn { color: var(--warn); }
+    table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    th, td { border: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    th { background: var(--panel); }
+    code { color: #b9dcff; }
+    ul, ol { padding-left: 22px; }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Actions + Salesforce + Gemini + Cliq</h1>
+    <p class="lead">Runbook da solução de análise, correção assistida, validação Salesforce, alertas e observabilidade.</p>
+  </header>
+
+  <section>
+    <h2>Fluxo principal</h2>
+    <div class="flow">
+      <div class="step"><strong>1. GitHub</strong><p>Push, PR ou execução manual.</p></div>
+      <div class="step"><strong>2. Analyzer</strong><p>Findings e gate sobre os ficheiros alterados.</p></div>
+      <div class="step"><strong>3. Gemini</strong><p>Insight opcional; fallback local sem API key.</p></div>
+      <div class="step"><strong>4. Salesforce</strong><p>Persistência de métricas e dashboard LWC.</p></div>
+      <div class="step"><strong>5. Cliq</strong><p>Alerta opcional de risco e resultado.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Workflows</h2>
+    <div class="grid">
+      <div class="card"><strong>Salesforce Code Analyzer</strong><p>Analisa o projeto, comenta o PR, guarda artifacts e bloqueia Criticals no âmbito alterado.</p></div>
+      <div class="card"><strong>API Version Upgrade Guard</strong><p>Resolve a API pela org, atualiza metadata elegível, compara resultados e valida o deploy.</p></div>
+      <div class="card"><strong>Basic Code Cleanup Guard</strong><p>Aplica autofixes, mede regressões e cria um draft PR quando o trust gate permite.</p></div>
+      <div class="card"><strong>Maintenance PR Trust Gate</strong><p>Revalida os PRs automáticos antes da decisão humana de merge.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Decisão</h2>
+    <table>
+      <thead><tr><th>Resultado</th><th>Significado</th><th>Ação</th></tr></thead>
+      <tbody>
+        <tr><td class="ok">SAFE_TO_REVIEW</td><td>Sem regressão detetada e validações obrigatórias concluídas.</td><td>Rever o diff e aprovar o PR.</td></tr>
+        <tr><td class="warn">BLOCKED</td><td>Novo risco, deploy inválido ou evidência insuficiente.</td><td>Não fazer merge; consultar o artifact.</td></tr>
+      </tbody>
+    </table>
+    <p>O merge continua humano. O ruleset deve exigir os checks do Analyzer e <code>Verify maintenance trust</code>.</p>
+  </section>
+
+  <section>
+    <h2>Configuração</h2>
+    <table>
+      <thead><tr><th>Secret</th><th>Finalidade</th></tr></thead>
+      <tbody>
+        <tr><td><code>SF_AUTH_URL</code></td><td>API alvo e validação de deploy.</td></tr>
+        <tr><td><code>SF_VISUAL_AUTH_URL</code></td><td>Contratos visuais LWC opcionais.</td></tr>
+        <tr><td><code>SF_AUTH_URL_METRICS</code></td><td>Persistência na dashboard Salesforce.</td></tr>
+        <tr><td><code>GEMINI_API_KEY</code></td><td>Insight Gemini opcional.</td></tr>
+        <tr><td><code>CLIQ_BOT_WEBHOOK_URL</code></td><td>Alertas Cliq opcionais.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Instalação</h2>
+    <ol>
+      <li>Integrar <code>repo-template/</code> na raiz do repositório alvo.</li>
+      <li>Preservar o <code>sfdx-project.json</code> existente ou adaptar o exemplo.</li>
+      <li>Fazer deploy da metadata da dashboard e atribuir o permission set.</li>
+      <li>Configurar secrets e required status checks.</li>
+      <li>Executar primeiro os workflows por <code>workflow_dispatch</code>.</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

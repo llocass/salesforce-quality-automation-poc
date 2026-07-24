@@ -1,0 +1,16 @@
+{
+  "name": "salesforce-devops-quality-automation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "GitHub Actions tooling for Salesforce analysis, maintenance fixes, validation, metrics, Gemini insights, and Cliq alerts.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "generate:insights": "node scripts/nodejs/generate-gemini-insights.mjs",
+    "upsert:findings": "node scripts/nodejs/upsert-analyzer-findings.mjs",
+    "send:cliq-alert": "node scripts/nodejs/send-cliq-alert.mjs"
+  }
+}

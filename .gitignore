@@ -1,0 +1,17 @@
+node_modules/
+.sf/
+.sfdx/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+authFile.txt
+sf-org.json
+sf-token.json
+response.json
+docs/code-analyzer-*
+docs/cliq-alert-status.json
+docs/api-version-upgrade-guard/
+docs/basic-code-cleanup-guard/
